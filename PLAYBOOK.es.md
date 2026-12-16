@@ -154,7 +154,7 @@ En el kit completo, el movimiento se calcula a partir de las posiciones objetivo
 
 ```bash
 git clone https://github.com/inematds/onde-doi && cd onde-doi
-node --test tests/teste.js                      # 5 pruebas superadas
+node --test tests/teste.js                      # 6 pruebas superadas
 node kit/onde-doi.js "joelho" /tmp/x            # pregunta por las señales de alarma
 node kit/onde-doi.js "joelho" /tmp/x --sem-alerta   # guarda 2 dibujos animados
 node kit/folha.js > folha.svg                   # todas las posturas en una hoja

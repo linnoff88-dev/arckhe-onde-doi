@@ -154,7 +154,7 @@ The full kit calculates each movement using hand and foot targets. The limbs sta
 
 ```bash
 git clone https://github.com/inematds/onde-doi && cd onde-doi
-node --test tests/teste.js                      # 5 tests pass
+node --test tests/teste.js                      # 6 tests pass
 node kit/onde-doi.js "joelho" /tmp/x            # prompts for warning signs
 node kit/onde-doi.js "joelho" /tmp/x --sem-alerta   # saves 2 animated drawings
 node kit/folha.js > folha.svg                   # all poses on one sheet
