@@ -153,7 +153,7 @@ Comprueba que los enlaces funcionan y revisa el dibujo en las dos posiciones. Pa
 En el kit completo, el movimiento se calcula a partir de las posiciones objetivo de la mano y el pie. Las extremidades mantienen su longitud para que la figura conserve sus proporciones. Consulta `ik()` en [`app/motor.js`](app/motor.js), la interpretación del texto en `entender()` y las pruebas en [`tests/teste.js`](tests/teste.js).
 
 ```bash
-git clone https://github.com/inematds/onde-doi && cd onde-doi
+git clone https://github.com/linnoff88-dev/arckhe-onde-doi && cd onde-doi
 node --test tests/teste.js                      # 6 pruebas superadas
 node kit/onde-doi.js "joelho" /tmp/x            # pregunta por las señales de alarma
 node kit/onde-doi.js "joelho" /tmp/x --sem-alerta   # guarda 2 dibujos animados

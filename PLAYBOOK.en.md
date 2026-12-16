@@ -153,7 +153,7 @@ Check that the links open and inspect the drawing in both positions. An automate
 The full kit calculates each movement using hand and foot targets. The limbs stay the same length, so the figure keeps its proportions. See `ik()` in [`app/motor.js`](app/motor.js), text matching in `entender()`, and the tests in [`tests/teste.js`](tests/teste.js).
 
 ```bash
-git clone https://github.com/inematds/onde-doi && cd onde-doi
+git clone https://github.com/linnoff88-dev/arckhe-onde-doi && cd onde-doi
 node --test tests/teste.js                      # 6 tests pass
 node kit/onde-doi.js "joelho" /tmp/x            # prompts for warning signs
 node kit/onde-doi.js "joelho" /tmp/x --sem-alerta   # saves 2 animated drawings

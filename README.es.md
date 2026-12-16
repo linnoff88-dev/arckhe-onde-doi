@@ -2,7 +2,7 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
-[![Onde Dói: indica dónde te duele y mira el movimiento animado](guia/assets/banner-es.jpg)](https://inematds.github.io/onde-doi/guia/es/)
+[![Onde Dói: indica dónde te duele y mira el movimiento animado](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-onde-doi/guia/es/)
 
 ## Qué es
 
@@ -10,15 +10,15 @@ Una app que te pide que indiques dónde te duele y te muestra, con un dibujo ani
 mostrarte el dibujo, te pregunta si tienes señales de alarma. Si tienes alguna, te indica que busques atención médica. Está pensada para quienes quieren
 entender el movimiento con explicaciones sencillas. Funciona en el navegador, es gratis y no hace diagnósticos.
 
-- **Usar ahora:** https://inematds.github.io/onde-doi/app/ (en portugués)
-- **Guía:** https://inematds.github.io/onde-doi/guia/es/
+- **Usar ahora:** https://linnoff88-dev.github.io/arckhe-onde-doi/app/ (en portugués)
+- **Guía:** https://linnoff88-dev.github.io/arckhe-onde-doi/guia/es/
 - **Construir desde cero:** [PLAYBOOK.md](PLAYBOOK.es.md)
 - **De dónde viene cada movimiento:** [FONTES.md](FONTES.md) (en portugués)
 
 ## Pídele a tu IA
 
 ```
-Lee el repositorio https://github.com/inematds/onde-doi (el README, el FONTES.md y la carpeta app). Explícame en
+Lee el repositorio https://github.com/linnoff88-dev/arckhe-onde-doi (el README, el FONTES.md y la carpeta app). Explícame en
 lenguaje sencillo qué hace y qué no hace. No instales ni cambies nada hasta que te dé permiso.
 ```
 
@@ -29,7 +29,7 @@ lenguaje sencillo qué hace y qué no hace. No instales ni cambies nada hasta qu
 Necesitas Node 18 o una versión más reciente para ejecutar los comandos y las pruebas. Para abrir la página solo necesitas un navegador.
 
 ```bash
-git clone https://github.com/inematds/onde-doi && cd onde-doi
+git clone https://github.com/linnoff88-dev/arckhe-onde-doi && cd onde-doi
 python3 -m http.server 8000          # abre http://localhost:8000/app/ (o abre app/index.html directamente)
 node --test tests/teste.js           # pruebas
 node kit/onde-doi.js "dói o joelho" saida              # muestra el resultado del triaje

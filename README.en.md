@@ -2,7 +2,7 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
-[![Onde Dói: say where it hurts and see the movement animated](guia/assets/banner-en.jpg)](https://inematds.github.io/onde-doi/guia/en/)
+[![Onde Dói: say where it hurts and see the movement animated](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-onde-doi/guia/en/)
 
 ## What it is
 
@@ -11,15 +11,15 @@ Before showing the movement, it asks about warning signs and advises you to seek
 are present. It’s for anyone who wants to understand the movement without wading through complicated
 text. It runs in your browser, is free, and does not diagnose conditions.
 
-- **Use it now:** https://inematds.github.io/onde-doi/app/ (in Portuguese)
-- **Guide:** https://inematds.github.io/onde-doi/guia/en/
+- **Use it now:** https://linnoff88-dev.github.io/arckhe-onde-doi/app/ (in Portuguese)
+- **Guide:** https://linnoff88-dev.github.io/arckhe-onde-doi/guia/en/
 - **Build it from scratch:** [PLAYBOOK.md](PLAYBOOK.en.md)
 - **Sources for each movement:** [FONTES.md](FONTES.md) (in Portuguese)
 
 ## Ask your AI
 
 ```
-Read the repository at https://github.com/inematds/onde-doi (the README, FONTES.md, and the app folder).
+Read the repository at https://github.com/linnoff88-dev/arckhe-onde-doi (the README, FONTES.md, and the app folder).
 Explain in plain language what it does and what it doesn’t do. Wait for my approval before installing
 or changing anything.
 ```
@@ -31,7 +31,7 @@ or changing anything.
 The commands and tests require Node.js 18 or later. The page itself only requires a browser.
 
 ```bash
-git clone https://github.com/inematds/onde-doi && cd onde-doi
+git clone https://github.com/linnoff88-dev/arckhe-onde-doi && cd onde-doi
 python3 -m http.server 8000          # open http://localhost:8000/app/ (or open app/index.html directly)
 node --test tests/teste.js           # run the tests
 node kit/onde-doi.js "dói o joelho" saida              # show the triage results

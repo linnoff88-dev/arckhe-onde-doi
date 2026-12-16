@@ -156,7 +156,7 @@ deforma. Veja `ik()` em [`app/motor.js`](app/motor.js), o entendimento de texto 
 [`tests/teste.js`](tests/teste.js).
 
 ```bash
-git clone https://github.com/inematds/onde-doi && cd onde-doi
+git clone https://github.com/linnoff88-dev/arckhe-onde-doi && cd onde-doi
 node --test tests/teste.js                      # 6 testes passando
 node kit/onde-doi.js "joelho" /tmp/x            # pede a triagem
 node kit/onde-doi.js "joelho" /tmp/x --sem-alerta   # grava 2 desenhos animados

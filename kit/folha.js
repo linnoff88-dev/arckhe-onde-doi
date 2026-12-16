@@ -8,6 +8,6 @@ lista.forEach((m, i) => {
     const svg = M.svgParado(m, u).replace('<svg ', `<svg x="${c * 400}" y="${i * 300}" width="400" height="300" `);
     s += svg;
   });
-  s += `<text x="12" y="${i * 300 + 24}" fill="#facc15" font-size="18" font-family="sans-serif">${m.id}</text>`;
+  s += `<text x="12" y="${i * 300 + 24}" fill="#6c67bd" font-size="18" font-family="sans-serif">${m.id}</text>`;
 });
 process.stdout.write(s + '</svg>');

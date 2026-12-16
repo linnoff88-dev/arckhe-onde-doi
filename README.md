@@ -2,7 +2,7 @@
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
-[![Onde Dói: diga o lugar e veja o movimento desenhado](guia/assets/banner.jpg)](https://inematds.github.io/onde-doi/guia/)
+[![Onde Dói: diga o lugar e veja o movimento desenhado](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-onde-doi/guia/)
 
 ## O que é
 
@@ -10,15 +10,15 @@ Um app que recebe onde você sente dor e mostra, num desenho em movimento, um je
 desenho ele pergunta pelos sinais de alerta e, se houver algum, manda procurar atendimento. Serve para quem quer
 entender o movimento sem texto complicado. Roda no navegador, é grátis e não faz diagnóstico.
 
-- **Usar agora:** https://inematds.github.io/onde-doi/app/
-- **Guia:** https://inematds.github.io/onde-doi/guia/
+- **Usar agora:** https://linnoff88-dev.github.io/arckhe-onde-doi/app/
+- **Guia:** https://linnoff88-dev.github.io/arckhe-onde-doi/guia/
 - **Construir do zero:** [PLAYBOOK.md](PLAYBOOK.md)
 - **De onde vem cada movimento:** [FONTES.md](FONTES.md)
 
 ## Peça para a sua IA
 
 ```
-Leia o repositório https://github.com/inematds/onde-doi (o README, o FONTES.md e a pasta app). Me explique em
+Leia o repositório https://github.com/linnoff88-dev/arckhe-onde-doi (o README, o FONTES.md e a pasta app). Me explique em
 linguagem simples o que ele faz e o que não faz. Não instale nem mude nada antes do meu sim.
 ```
 
@@ -29,7 +29,7 @@ linguagem simples o que ele faz e o que não faz. Não instale nem mude nada ant
 Precisa de Node 18 ou mais novo para os comandos e testes. A página não precisa de nada além do navegador.
 
 ```bash
-git clone https://github.com/inematds/onde-doi && cd onde-doi
+git clone https://github.com/linnoff88-dev/arckhe-onde-doi && cd onde-doi
 python3 -m http.server 8000          # abra http://localhost:8000/app/ (ou abra app/index.html direto)
 node --test tests/teste.js           # testes
 node kit/onde-doi.js "dói o joelho" saida              # mostra a triagem
