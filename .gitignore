@@ -1,0 +1,4 @@
+guia/assets/*.log
+saida/
+__pycache__/
+handoffs/

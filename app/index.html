@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde dói? Veja o movimento desenhado</title>
+<meta name="description" content="Diga onde dói e veja, em desenho animado, um movimento suave para fazer. Grátis, roda no navegador.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#0c0c10;--cartao:#17171d;--linha:#2a2a33;--texto:#f4f4f5;--suave:#a1a1aa;--amarelo:#FACC15;--vermelho:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fundo);color:var(--texto);font:17px/1.5 Inter,system-ui,sans-serif;padding:20px 16px 48px}
+main{max-width:720px;margin:0 auto}
+h1{font:800 clamp(30px,7vw,46px)/1.1 Sora,system-ui,sans-serif}
+h2{font:800 24px/1.2 Sora,system-ui,sans-serif;margin-bottom:12px}
+h3{font:600 19px Sora,system-ui,sans-serif}
+.sub{color:var(--suave);margin:8px 0 20px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px;margin-top:16px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 220px;background:var(--fundo);border:1px solid var(--linha);border-radius:10px;color:var(--texto);font:inherit;padding:12px 14px}
+button{font:600 16px Inter,system-ui,sans-serif;background:var(--cartao);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:11px 16px;cursor:pointer}
+button.forte{background:var(--amarelo);border-color:var(--amarelo);color:#0c0c10}
+button[aria-pressed=true]{border-color:var(--amarelo);color:var(--amarelo)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amarelo);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+.alerta{border-color:var(--vermelho)}
+.alerta h2{color:#fca5a5}
+svg{width:100%;height:auto;display:block;margin:12px 0}
+.meta{color:var(--suave);font-size:15px;margin-top:8px}
+.meta a{color:var(--amarelo)}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tempo{font:800 28px Sora,sans-serif;color:var(--amarelo);min-width:3ch}
+footer{color:var(--suave);font-size:14px;margin-top:28px}
+footer a{color:var(--amarelo)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Onde dói?</h1>
+  <p class="sub">Diga a parte do corpo e veja, desenhado em movimento, o que fazer com calma. Não é diagnóstico nem substitui médico ou fisioterapeuta.</p>
+
+  <section class="cartao">
+    <form id="f">
+      <input id="txt" type="text" autocomplete="off" placeholder="Ex.: dói embaixo nas costas" aria-label="Onde dói">
+      <button class="forte">Mostrar</button>
+    </form>
+    <div class="chips" id="regioes"></div>
+    <p class="meta" id="aviso" role="status"></p>
+  </section>
+
+  <section class="cartao alerta" id="triagem" hidden>
+    <h2>Antes do movimento: você tem algum destes?</h2>
+    <ul id="sinais"></ul>
+    <div class="chips">
+      <button id="sim">Tenho um destes</button>
+      <button id="nao" class="forte">Não tenho nenhum</button>
+    </div>
+    <p class="meta">Fonte dos sinais da região: <a id="fonteAlerta" target="_blank" rel="noopener">NHS</a></p>
+  </section>
+
+  <section class="cartao alerta" id="procure" hidden>
+    <h2>Não faça o movimento agora</h2>
+    <p>Procure atendimento. Dor no peito, falta de ar, perda de força, dormência nas partes íntimas, mudança para urinar ou evacuar, ou dor forte depois de queda ou acidente são urgência: ligue <strong>192 (SAMU)</strong> ou vá ao pronto-socorro.</p>
+    <p class="meta">Se for outro sinal da lista, marque consulta antes de se exercitar.</p>
+  </section>
+
+  <section id="movs" hidden></section>
+
+  <footer>
+    <p>Pare se a dor aumentar ou aparecer uma dor nova. Se não melhorar em poucas semanas, procure avaliação.</p>
+    <p><a href="../guia/">Guia do projeto</a> · <a href="https://github.com/inematds/onde-doi">Código</a> · grátis no <a href="https://inema.club">inema.club</a></p>
+  </footer>
+</main>
+
+<script src="catalogo.js"></script>
+<script src="motor.js"></script>
+<script>
+const C = window.CATALOGO, M = window.MOTOR;
+const $ = id => document.getElementById(id);
+const semAnimacao = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let regiao = null, ativos = [];
+
+C.regioes.forEach(r => {
+  const b = document.createElement('button');
+  b.textContent = r.nome; b.dataset.id = r.id; b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => escolher(r.id);
+  $('regioes').appendChild(b);
+});
+
+function esconder() { $('triagem').hidden = $('procure').hidden = $('movs').hidden = true; ativos = []; }
+
+function escolher(id) {
+  regiao = C.regioes.find(r => r.id === id);
+  esconder();
+  [...$('regioes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  $('aviso').textContent = '';
+  $('sinais').innerHTML = regiao.alerta.concat(C.alertaGeral).map(a => `<li>${a}</li>`).join('');
+  $('fonteAlerta').href = regiao.fonteAlerta;
+  $('triagem').hidden = false;
+  $('triagem').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const r = M.entender($('txt').value, C);
+  esconder();
+  if (r.alerta.length) { $('aviso').textContent = 'O que você escreveu tem um sinal de alerta.'; $('procure').hidden = false; return; }
+  if (r.regioes.length === 1) return escolher(r.regioes[0]);
+  [...$('regioes').children].forEach(b => b.setAttribute('aria-pressed', String(r.regioes.includes(b.dataset.id))));
+  $('aviso').textContent = r.regioes.length
+    ? 'Pode ser mais de um lugar. Toque no botão marcado que combina mais.'
+    : 'Não reconheci o lugar. Toque em um dos botões. Se a dor for em outra parte, procure avaliação.';
+};
+
+$('sim').onclick = () => { $('triagem').hidden = true; $('procure').hidden = false; };
+$('nao').onclick = () => { $('triagem').hidden = true; mostrar(); };
+
+function mostrar() {
+  const caixa = $('movs');
+  caixa.innerHTML = ''; caixa.hidden = false; ativos = [];
+  C.movimentos.filter(m => m.regiao === regiao.id).forEach(m => {
+    const s = document.createElement('article');
+    s.className = 'cartao';
+    s.innerHTML = `<h2>${m.nome}</h2><div class="desenho"></div>
+      <ol>${m.passos.map(p => `<li>${p}</li>`).join('')}</ol>
+      <p><strong>Quanto:</strong> ${m.dose}</p><p><strong>Evite:</strong> ${m.evite}</p>
+      <div class="chips controles"><button class="pausa">${semAnimacao ? 'Animar' : 'Pausar'}</button>
+      ${m.segurar < 5 ? "" : `<button class="contar">Contar ${m.segurar} s</button>`}<span id="t-${m.id}" class="tempo" aria-live="polite"></span>
+      <button class="baixar">Baixar o desenho</button></div>
+      <p class="meta">Fonte: <a href="${m.fonte[1]}" target="_blank" rel="noopener">${m.fonte[0]}</a></p>`;
+    caixa.appendChild(s);
+    const item = { m, alvo: s.querySelector('.desenho'), rodando: !semAnimacao, tempo: semAnimacao ? 0.5 : 0 };
+    ativos.push(item);
+    desenhar(item);
+    const pausa = s.querySelector('.pausa');
+    pausa.onclick = () => { item.rodando = !item.rodando; pausa.textContent = item.rodando ? 'Pausar' : 'Animar'; };
+    let relogio;
+    const contar = s.querySelector('.contar');
+    if (contar) contar.onclick = () => {
+      let falta = m.segurar; const t = s.querySelector('.tempo');
+      clearInterval(relogio); t.textContent = falta + ' s';
+      relogio = setInterval(() => { falta--; t.textContent = falta > 0 ? falta + ' s' : 'Pronto'; if (falta <= 0) clearInterval(relogio); }, 1000);
+    };
+    s.querySelector('.baixar').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([M.svgAnimado(m)], { type: 'image/svg+xml' }));
+      a.download = m.id + '.svg'; a.click(); URL.revokeObjectURL(a.href);
+    };
+  });
+}
+
+const desenhar = it => { it.alvo.innerHTML = M.svgParado(it.m, it.tempo); };
+let antes = 0;
+function ciclo(agora) {
+  if (agora - antes > 40) {
+    const passo = Math.min(agora - antes, 100) / 6000;
+    antes = agora;
+    for (const it of ativos) if (it.rodando) { it.tempo = (it.tempo + passo) % 1; desenhar(it); }
+  }
+  requestAnimationFrame(ciclo);
+}
+requestAnimationFrame(ciclo);
+
+const pedido = new URLSearchParams(location.search).get('dor');
+if (pedido) { $('txt').value = pedido; $('f').requestSubmit(); }
+</script>
+</body>
+</html>

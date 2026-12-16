@@ -1,0 +1,155 @@
+/* Catálogo do onde-doi: regiões, sinônimos, sinais de alerta e movimentos.
+ * Fonte única do app (app/index.html), da linha de comando (kit/onde-doi.js) e dos testes.
+ * Doses e movimentos conferidos nas fontes citadas (ver FONTES.md). Não é diagnóstico. */
+(function (raiz) {
+  const F = {
+    VA: ['Versus Arthritis, Keep moving', 'https://www.arthritis-uk.org/media/23932/keep-moving-poster.pdf'],
+    LEEDS: ['NHS Leeds, pescoço', 'https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/neck-problems/new-and-undiagnosed-neck-problems/'],
+    AAOS: ['AAOS OrthoInfo, ombro', 'https://orthoinfo.aaos.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/'],
+    NEW: ['NHS Newcastle, costas', 'https://www.newcastle-hospitals.nhs.uk/services/newcastle-occupational-health-service/information-for-staff/physiotherapy/self-help-leaflets/back-problems/'],
+    BHFT: ['NHS Berkshire, lombar', 'https://www.berkshirehealthcare.nhs.uk/media/qwqaccdd/bh1165n-low-back-pain-v1-feb-2026.pdf'],
+    LEIQ: ['NHS Leicester, quadril', 'http://yourhealth.leicestershospitals.nhs.uk/library/csi/therapies/physiotherapy/1475-strengthening-exercises-and-advice-for-hip-pain/file'],
+    LEIP: ['NHS Leicester, punho e mão', 'https://yourhealth.leicestershospitals.nhs.uk/library/csi/therapies/physiotherapy/1202-finger-hand-and-wrist-exercises-for-sprains-and-injury/file']
+  };
+
+  /* Valem para qualquer região. */
+  const ALERTA_GERAL = [
+    'Dor no peito, falta de ar ou dor que vai para o braço ou o queixo',
+    'Queda, batida ou acidente antes da dor começar',
+    'Febre ou mal-estar junto com a dor'
+  ];
+
+  const regioes = [
+    { id: 'pescoco', nome: 'Pescoço', busca: ['pescoco', 'nuca', 'cervical', 'torcicolo'],
+      alerta: ['Formigamento, dormência ou fraqueza no braço ou na mão', 'Braço frio', 'Dor que não passa há semanas'],
+      fonteAlerta: 'https://www.nhs.uk/conditions/neck-pain/' },
+    { id: 'ombro', nome: 'Ombro', busca: ['ombro', 'ombros'],
+      alerta: ['Dor súbita ou muito forte, ou não consegue mexer o braço', 'Ombro deformado, muito inchado, quente ou frio', 'Formigamento que não passa ou perda de sensibilidade', 'Dor forte nos dois ombros'],
+      fonteAlerta: 'https://www.nhs.uk/conditions/shoulder-pain/' },
+    { id: 'costas', nome: 'Costas (parte de cima)', busca: ['costas em cima', 'parte de cima das costas', 'entre os ombros', 'escapula', 'omoplata', 'toracica', 'costas altas'],
+      alerta: ['Dor entre os ombros que é nova ou piora: peça avaliação antes', 'Dor pior à noite ou ao tossir', 'Perda de peso sem explicação, caroço ou deformidade'],
+      fonteAlerta: 'https://www.nhs.uk/conditions/back-pain/' },
+    { id: 'lombar', nome: 'Lombar (parte de baixo das costas)', busca: ['lombar', 'parte de baixo das costas', 'costas embaixo', 'cintura', 'coluna baixa', 'rins'],
+      alerta: ['Dormência na região genital ou do ânus', 'Mudança para urinar, evacuar ou na função sexual', 'Fraqueza ou dormência nas duas pernas', 'Dor muito forte, súbita ou piorando rápido'],
+      fonteAlerta: 'https://www.nhs.uk/conditions/back-pain/' },
+    { id: 'quadril', nome: 'Quadril e glúteo (e dor que desce pela perna)', busca: ['quadril', 'gluteo', 'nadega', 'bunda', 'ciatico', 'ciatica', 'nervo', 'virilha', 'bacia', 'dor que desce'],
+      alerta: ['Dor ou dormência nas duas pernas, ou fraqueza na perna', 'Dormência na região genital ou mudança para urinar ou evacuar', 'Não consegue apoiar a perna', 'Quadril quente, inchado ou com a pele mudando de cor'],
+      fonteAlerta: 'https://www.nhs.uk/conditions/sciatica/' },
+    { id: 'joelho', nome: 'Joelho', busca: ['joelho', 'joelhos', 'rotula', 'patela', 'menisco'],
+      alerta: ['Não consegue mexer ou apoiar o joelho', 'Muito inchado ou deformado', 'Joelho trava, falseia ou estala com dor', 'Vermelho e quente, com febre'],
+      fonteAlerta: 'https://www.nhs.uk/conditions/knee-pain/' },
+    { id: 'tornozelo', nome: 'Tornozelo, pé e panturrilha', busca: ['tornozelo', 'pe', 'calcanhar', 'panturrilha', 'canela', 'sola'],
+      alerta: ['Estalo na hora da dor, ou não consegue andar', 'Deformado, muito inchado ou roxo', 'Panturrilha inchada, quente ou vermelha', 'Formigamento, ou você tem diabetes'],
+      fonteAlerta: 'https://www.nhs.uk/symptoms/foot-pain/ankle-pain/' },
+    { id: 'punho', nome: 'Punho e antebraço', busca: ['punho', 'pulso', 'mao', 'maos', 'antebraco', 'dedo', 'dedos'],
+      alerta: ['Estalo na lesão, ou não consegue mexer ou segurar coisas', 'Mudou de forma ou de cor, ou tem caroço quente', 'Perda de sensibilidade, ou você tem diabetes'],
+      fonteAlerta: 'https://www.nhs.uk/symptoms/hand-pain/wrist-pain/' }
+  ];
+
+  /* Poses: q quadril, om ombro fixo (opcional), t ângulo do tronco (90 = em pé), c curvatura das costas,
+   * cab deslocamento da cabeça, m1/m2 alvo das mãos, p1/p2 alvo dos pés, k1/k2 joelho explícito,
+   * e1/e2 lado do cotovelo, j1/j2 lado do joelho. */
+  const chao = y => ['linha', 20, y, 380, y];
+  const cadeira = (x, y) => [['linha', x - 32, y, x + 34, y], ['linha', x - 28, y, x - 28, 266], ['linha', x + 30, y, x + 30, 266], ['linha', x - 32, y, x - 36, y - 90]];
+  const sentado = { q: [160, 190], t: 90, cab: [0, -30], m1: [205, 184], m2: [196, 186], p1: [226, 260], p2: [214, 260], j1: -1, j2: -1, e1: 1, e2: 1 };
+  const P = (base, extra) => Object.assign({}, base, extra);
+
+  const movimentos = [
+    { id: 'retracao-queixo', regiao: 'pescoco', nome: 'Recolher o queixo', setaDy: -28, fonte: F.LEEDS, vista: 'lado', foco: 'cabeca',
+      passos: ['Sente ou fique em pé, reto.', 'Leve a cabeça para trás, como quem faz papada, olhando para a frente.', 'Segure e volte devagar.'],
+      dose: '5 segundos, 10 vezes', segurar: 5, evite: 'Não abaixe nem levante o queixo.',
+      cena: [chao(266), ...cadeira(160, 196)],
+      poses: [P(sentado, { cab: [14, -28] }), P(sentado, { cab: [-6, -31] })] },
+    { id: 'inclinar-cabeca', regiao: 'pescoco', nome: 'Orelha ao ombro', setaDy: -26, fonte: F.VA, vista: 'frente', foco: 'cabeca',
+      passos: ['Sentado, cabeça no centro.', 'Leve a orelha na direção do ombro, sem forçar.', 'Volte e faça o outro lado.'],
+      dose: '5 segundos, 5 vezes de cada lado', segurar: 5, evite: 'Não suba o ombro até a orelha.',
+      cena: [chao(266), ['linha', 150, 200, 250, 200]],
+      poses: [ {}, { cab: [24, -22] }, {}, { cab: [-24, -22] } ].map(x => P({ q: [200, 195], t: 90, cab: [0, -32], m1: [236, 190], m2: [164, 190], p1: [224, 262], p2: [176, 262] }, x)) },
+    { id: 'pendulo', regiao: 'ombro', nome: 'Pêndulo', fonte: F.AAOS, vista: 'lado', foco: 'mao1',
+      passos: ['Apoie uma mão na mesa e incline o tronco.', 'Deixe o outro braço solto.', 'Balance de leve para a frente, para trás, para os lados e em círculo.'],
+      dose: '2 séries de 10, 5 a 6 dias por semana', segurar: 1, evite: 'Não arredonde as costas nem trave os joelhos.',
+      cena: [chao(266), ['linha', 262, 162, 340, 162], ['linha', 334, 162, 334, 266], ['linha', 274, 162, 274, 266]],
+      poses: [[235, 176], [208, 172], [235, 176], [264, 170]].map(m => ({ q: [160, 134], t: 34, cab: [22, -20], m1: m, m2: [272, 156], p1: [180, 260], p2: [150, 260], j1: -1, j2: -1, e1: 1, e2: 1 })) },
+    { id: 'braco-cruzado', regiao: 'ombro', nome: 'Braço cruzado no peito', fonte: F.AAOS, vista: 'frente', foco: 'mao1',
+      passos: ['Ombros relaxados.', 'Leve um braço cruzando o peito, com a outra mão segurando acima do cotovelo.', 'Segure respirando e solte. Depois o outro lado.'],
+      dose: '30 segundos, 4 vezes de cada lado', segurar: 30, evite: 'Não puxe nem aperte o cotovelo.',
+      cena: [chao(266)],
+      poses: [ { q: [200, 160], t: 90, cab: [0, -32], m1: [240, 162], m2: [160, 162], p1: [218, 262], p2: [182, 262], e1: -1, e2: 1 },
+               { q: [200, 160], t: 90, cab: [0, -32], m1: [134, 84], m2: [186, 90], p1: [218, 262], p2: [182, 262], e1: -1, e2: 1 } ] },
+    { id: 'gato', regiao: 'costas', nome: 'Gato', fonte: F.NEW, vista: 'lado', foco: 'meio',
+      passos: ['Fique em quatro apoios, peso dividido entre mãos e joelhos.', 'Empurre o meio das costas para o teto, deixando a cabeça relaxar.', 'Segure e volte devagar à posição reta.'],
+      dose: '5 segundos e volta', segurar: 5, evite: 'Não force onde doer.',
+      cena: [chao(262)],
+      poses: [ { q: [156, 190], om: [244, 172], c: 0, cab: [30, -6], m1: [246, 260], m2: [236, 260], k1: [156, 255], k2: [146, 255], p1: [94, 257], p2: [86, 257], e1: -1, e2: -1 },
+               { q: [156, 190], om: [244, 172], c: 30, cab: [22, 20], m1: [246, 260], m2: [236, 260], k1: [156, 255], k2: [146, 255], p1: [94, 257], p2: [86, 257], e1: -1, e2: -1 } ] },
+    { id: 'escapulas', regiao: 'costas', nome: 'Juntar as escápulas (visto de costas)', fonte: F.VA, vista: 'frente', foco: 'esc1',
+      passos: ['Braços ao lado do corpo.', 'Leve as escápulas para trás, uma na direção da outra, e segure.', 'Depois puxe para baixo, segure e solte.'],
+      dose: '5 segundos cada posição, 10 vezes', segurar: 5, evite: 'Não suba os ombros.',
+      cena: [chao(266)],
+      poses: [[30, 0, 240], [17, 0, 250], [17, 14, 250]].map(([d, y, m]) => ({ q: [200, 160], t: 90, cab: [0, -32], m1: [m, 158], m2: [400 - m, 158], p1: [218, 262], p2: [182, 262], e1: -1, e2: 1, esc1: [200 + d, 92 + y], esc2: [200 - d, 92 + y] })) },
+    { id: 'joelho-ao-peito', regiao: 'lombar', nome: 'Joelho ao peito', fonte: F.VA, vista: 'lado', foco: 'joelho1',
+      passos: ['Deite de costas, joelhos dobrados, pés no chão.', 'Traga um joelho na direção do peito com as mãos, com delicadeza.', 'Segure, volte e troque de perna.'],
+      dose: '5 segundos, 5 vezes de cada lado', segurar: 5, evite: 'Não puxe com força.',
+      cena: [chao(250)],
+      poses: [ { q: [222, 240], om: [132, 240], cab: [-30, -4], j1: -1, j2: -1, e1: -1, e2: -1, m1: [226, 245], m2: [222, 245], k1: [254, 190], p1: [284, 248], k2: [254, 190], p2: [284, 248] },
+               { q: [222, 240], om: [132, 240], cab: [-30, -4], j1: -1, j2: -1, e1: -1, e2: -1, m1: [186, 196], m2: [186, 196], k1: [180, 198], p1: [234, 180], k2: [254, 190], p2: [284, 248] } ] },
+    { id: 'ponte', regiao: 'lombar', nome: 'Ponte', fonte: F.BHFT, vista: 'lado', foco: 'quadril',
+      passos: ['Deite de costas, joelhos dobrados, pés no chão.', 'Suba o quadril até ficar em linha reta dos ombros aos joelhos.', 'Desça devagar.'],
+      dose: 'de 1 a 20 repetições, 2 vezes ao dia', segurar: 3, evite: 'Pare se os sintomas aumentarem bastante.',
+      cena: [chao(250)],
+      poses: [ { q: [222, 240], om: [132, 240], cab: [-30, -4], m1: [226, 245], m2: [222, 245], p1: [280, 248], p2: [270, 248], j1: -1, j2: -1, e1: 1, e2: 1 },
+               { q: [214, 204], om: [132, 240], cab: [-30, -4], m1: [226, 245], m2: [222, 245], p1: [280, 248], p2: [270, 248], j1: -1, j2: -1, e1: 1, e2: 1 } ] },
+    { id: 'figura-4', regiao: 'quadril', nome: 'Figura 4 deitado', fonte: F.LEIQ, vista: 'lado', foco: 'joelho2',
+      passos: ['Deite de costas, joelhos dobrados.', 'Coloque o tornozelo da perna dolorida sobre o outro joelho.', 'Traga as pernas na direção do peito, com delicadeza, até sentir o glúteo.'],
+      dose: '20 segundos, 3 a 5 vezes', segurar: 20, evite: 'Não puxe com força. Se a dor descer mais pela perna, pare.',
+      cena: [chao(250)],
+      poses: [ { q: [222, 240], om: [132, 240], cab: [-30, -4], j1: -1, j2: -1, e1: 1, e2: 1, m1: [226, 245], m2: [222, 245], k1: [254, 190], p1: [284, 248], k2: [254, 190], p2: [284, 248] },
+               { q: [222, 240], om: [132, 240], cab: [-30, -4], j1: -1, j2: -1, e1: 1, e2: 1, m1: [226, 245], m2: [222, 245], k1: [220, 176], p1: [250, 190], k2: [254, 190], p2: [284, 248] },
+               { q: [222, 240], om: [132, 240], cab: [-30, -4], j1: -1, j2: -1, e1: -1, e2: -1, m1: [196, 204], m2: [196, 204], k1: [238, 176], p1: [190, 186], k2: [192, 194], p2: [250, 178] } ] },
+    { id: 'joelho-ombro-oposto', regiao: 'quadril', nome: 'Joelho ao ombro oposto', fonte: F.LEIQ, vista: 'lado', foco: 'joelho1',
+      passos: ['Sente no chão, uma perna esticada e a dolorida cruzada por cima.', 'Puxe o joelho na direção do ombro do lado contrário.', 'Mantenha o tronco reto. Segure e solte.'],
+      dose: '20 segundos, 3 a 5 vezes, 1 a 2 vezes ao dia', segurar: 20, evite: 'Não curve o tronco para a frente nem force.',
+      cena: [chao(258)],
+      poses: [ { q: [150, 248], t: 93, cab: [0, -30], m1: [190, 222], m2: [118, 254], p1: [232, 250], p2: [278, 252], j1: -1, j2: -1, e1: 1, e2: 1 },
+               { q: [150, 248], t: 93, cab: [0, -30], m1: [178, 198], m2: [118, 254], p1: [204, 242], p2: [278, 252], j1: -1, j2: -1, e1: 1, e2: 1 } ] },
+    { id: 'levantar-perna', regiao: 'joelho', nome: 'Esticar a perna sentado', fonte: F.VA, vista: 'lado', foco: 'pe1',
+      passos: ['Sente encostado, costas retas.', 'Estique e levante uma perna.', 'Conte devagar até 10 e desça devagar. Troque.'],
+      dose: 'conte até 10, 10 vezes por perna', segurar: 10, evite: 'Não deixe a perna cair de uma vez.',
+      cena: [chao(266), ...cadeira(160, 196)],
+      poses: [ P(sentado, { m1: [186, 192], m2: [182, 192] }), P(sentado, { m1: [186, 192], m2: [182, 192], p1: [287, 188] }) ] },
+    { id: 'sentar-levantar', regiao: 'joelho', nome: 'Sentar e levantar da cadeira', fonte: F.VA, vista: 'lado', foco: 'quadril',
+      passos: ['Sente numa cadeira firme, pés no chão.', 'Levante devagar sem apoiar as mãos.', 'Sente de novo, devagar. Cadeira baixa? Use uma almofada.'],
+      dose: 'comece com poucas repetições; a fonte vai até 3 séries', segurar: 1, evite: 'Não use as mãos para empurrar nem faça com pressa.',
+      cena: [chao(266), ...cadeira(148, 196)],
+      poses: [ { q: [152, 188], t: 82, m1: [186, 130], p1: [218, 260] }, { q: [176, 176], t: 56, m1: [232, 138], p1: [218, 260] }, { q: [212, 143], t: 89, m1: [240, 90], p1: [218, 260] } ].map(x => P({ cab: [6, -30], m2: x.m1, p2: [210, 260], j1: -1, j2: -1, e1: 1, e2: 1 }, x)) },
+    { id: 'empurrar-parede', regiao: 'tornozelo', nome: 'Empurrar a parede', fonte: F.VA, vista: 'lado', foco: 'joelho1',
+      passos: ['Mãos na parede na altura dos ombros, um pé à frente.', 'Dobre o joelho da frente, deixando o de trás esticado, até sentir a panturrilha.', 'Volte devagar. Repita com o joelho de trás um pouco dobrado.'],
+      dose: '10 vezes com a perna reta e 10 com ela dobrada', segurar: 3, evite: 'Não tire o calcanhar de trás do chão.',
+      cena: [chao(266), ['linha', 300, 40, 300, 266]],
+      poses: [ { q: [190, 144], t: 76, m1: [298, 84], p1: [244, 260] }, { q: [208, 154], t: 68, m1: [298, 90], p1: [244, 260] } ].map(x => P({ cab: [8, -30], m2: [x.m1[0], x.m1[1] + 6], p2: [138, 260], j1: -1, j2: -1, e1: 1, e2: 1 }, x)) },
+    { id: 'circulos-tornozelo', regiao: 'tornozelo', nome: 'Círculos com o tornozelo', fonte: F.VA, vista: 'livre', foco: 'ponta', dor: 'tornozelo',
+      passos: ['Tire um pé do chão.', 'Desenhe um círculo lento com a ponta do pé.', 'Faça para um lado e depois para o outro.'],
+      dose: '10 círculos para cada lado', segurar: 1, evite: 'Não faça com pressa.',
+      cena: [chao(266)],
+      segmentos: [['topo', 'joelho', 'tornozelo'], ['tornozelo', 'ponta']],
+      poses: [0, 45, 90, 135, 180, 225, 270, 315].map(a => ({ topo: [186, 30], joelho: [186, 40], tornozelo: [200, 160],
+        ponta: [200 + 55 * Math.cos(a * Math.PI / 180), 222 + 26 * Math.sin(a * Math.PI / 180)] })) },
+    { id: 'alongar-flexores', regiao: 'punho', nome: 'Dedos para cima', fonte: F.LEIP, vista: 'livre', foco: 'dedos', dor: 'punho',
+      passos: ['Braço à frente.', 'Levante a mão, dedos para o teto.', 'A outra mão ajuda a levar os dedos para trás, com delicadeza.'],
+      dose: '5 segundos, até 10 vezes', segurar: 5, evite: 'Não force onde doer.',
+      cena: [],
+      segmentos: [['cotovelo', 'punho'], ['punho', 'dedos'], ['outra0', 'outra']],
+      poses: [ { cotovelo: [70, 180], punho: [200, 180], dedos: [276, 180], outra0: [372, 250], outra: [306, 226] },
+               { cotovelo: [70, 180], punho: [200, 180], dedos: [186, 106], outra0: [300, 128], outra: [196, 114] } ] },
+    { id: 'alongar-extensores', regiao: 'punho', nome: 'Dedos para baixo', fonte: F.LEIP, vista: 'livre', foco: 'dedos', dor: 'punho',
+      passos: ['Braço à frente, mão solta.', 'Deixe a mão cair, dedos para o chão.', 'A outra mão ajuda a dobrar um pouco mais, sem força.'],
+      dose: '5 segundos, até 10 vezes', segurar: 5, evite: 'Não force onde doer.',
+      cena: [],
+      segmentos: [['cotovelo', 'punho'], ['punho', 'dedos'], ['outra0', 'outra']],
+      poses: [ { cotovelo: [70, 130], punho: [200, 130], dedos: [276, 130], outra0: [372, 60], outra: [306, 84] },
+               { cotovelo: [70, 130], punho: [200, 130], dedos: [186, 204], outra0: [300, 182], outra: [196, 196] } ] }
+  ];
+
+  const dados = { regioes, movimentos, alertaGeral: ALERTA_GERAL, fontes: F };
+  if (typeof module !== 'undefined') module.exports = dados; else raiz.CATALOGO = dados;
+})(this);
