@@ -45,6 +45,9 @@ test('frases que já enganaram o app', () => {
   assert.ok(M.entender('levei um tombo', C).alerta.length);
   assert.deepEqual(M.entender('dor no pé da barriga', C).regioes, []);
   assert.deepEqual(M.entender('dor no cangote', C).regioes, ['pescoco']);
+  assert.deepEqual(M.entender('dói o pescoço quando abaixo a cabeça', C).regioes, ['pescoco']);
+  assert.deepEqual(M.entender('sinto um aperto no ombro', C).alerta, []);
+  for (const t of ['dói o pé do ouvido', 'dor no pé do estômago', 'nervo do dente doendo']) assert.deepEqual(M.entender(t, C).regioes, [], t);
   assert.ok(M.entender('dor nas costa', C).regioes.includes('lombar'));
 });
 

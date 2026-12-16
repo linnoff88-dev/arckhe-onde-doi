@@ -99,7 +99,7 @@
       cena: [chao(250)],
       poses: [ { q: [222, 240], om: [132, 240], cab: [-30, -4], m1: [226, 245], m2: [222, 245], p1: [280, 248], p2: [270, 248], j1: -1, j2: -1, e1: 1, e2: 1 },
                { q: [214, 204], om: [132, 240], cab: [-30, -4], m1: [226, 245], m2: [222, 245], p1: [280, 248], p2: [270, 248], j1: -1, j2: -1, e1: 1, e2: 1 } ] },
-    { id: 'figura-4', destaca: true, rotulos: [[200, 278, 'em verde: a perna dolorida, com o pé sobre o outro joelho']], regiao: 'quadril', nome: 'Figura 4 deitado', fonte: F.LEIQ, vista: 'lado', foco: 'joelho2',
+    { id: 'figura-4', destaca: true, rotulos: [[200, 272, 'em verde: a perna dolorida,'], [200, 292, 'com o pé sobre o outro joelho']], regiao: 'quadril', nome: 'Figura 4 deitado', fonte: F.LEIQ, vista: 'lado', foco: 'joelho2',
       passos: ['Deite de costas, joelhos dobrados.', 'Coloque o tornozelo da perna dolorida sobre o outro joelho.', 'Traga as pernas na direção do peito, com delicadeza, até sentir o glúteo.'],
       dose: '20 segundos, 3 a 5 vezes', segurar: 20, evite: 'Não puxe com força. Se a dor descer mais pela perna, pare.',
       cena: [chao(250)],

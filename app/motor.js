@@ -158,13 +158,13 @@
     return desenhoCorpo(mov, j) + bola(d, 17, COR.dor, 'opacity="0.45"') + bola(d, 7, COR.dor) + rotulos;
   }
 
-  const abre = (rotulo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="${rotulo}"><rect width="400" height="300" rx="14" fill="#14141a"/>`;
+  const abre = (rotulo, faixa = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${-faixa} 400 ${300 + 2 * faixa}" role="img" aria-label="${rotulo}"><rect y="${-faixa}" width="400" height="${300 + 2 * faixa}" rx="14" fill="#14141a"/>`;
   const svgParado = (mov, u) => abre(mov.nome) + cena(mov) + quadro(mov, u) + seta(mov) + '</svg>';
 
   /* SVG animado autônomo (abre em qualquer navegador, sem JavaScript). */
   function svgAnimado(mov, quadros = 48, segundos = 6, legenda = false) {
-    let s = abre(mov.nome) + cena(mov);
-    if (legenda) s += texto(200, 20, mov.nome, '#facc15', 17) + texto(200, 290, mov.dose, '#f4f4f5', 13);
+    let s = abre(mov.nome, legenda ? 34 : 0) + cena(mov);
+    if (legenda) s += texto(200, -10, mov.nome, '#facc15', 17) + texto(200, 322, mov.dose, '#f4f4f5', 13);
     for (let i = 0; i < quadros; i++) {
       const a = i / quadros, b = (i + 1) / quadros;
       const tempos = i === 0 ? `values="inline;none" keyTimes="0;${b}"` : `values="none;inline;none" keyTimes="0;${a};${b}"`;
@@ -174,13 +174,12 @@
   }
 
   const limpa = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const PALAVRAS_ALERTA = ['peito', 'falta de ar', 'infarto', 'desmai', 'cai', 'caiu', 'queda', 'bati', 'batida', 'acidente', 'atropel', 'fratura', 'quebr', 'febre', 'dormen', 'formig', 'sem forca', 'fraqueza', 'urina', 'xixi', 'evacu', 'inchad', 'estalo', 'estalou', 'sangr', 'avc', 'coracao', 'aperto', 'tombo', 'escorreg', 'adormec', 'braco esquerdo'];
+  const PALAVRAS_ALERTA = ['peito', 'falta de ar', 'infarto', 'desmai', 'cai', 'caiu', 'queda', 'bati', 'batida', 'acidente', 'atropel', 'fratura', 'quebr', 'febre', 'dormen', 'formig', 'sem forca', 'fraqueza', 'urina', 'xixi', 'evacu', 'inchad', 'estalo', 'estalou', 'sangr', 'avc', 'coracao', 'tombo', 'escorreg', 'adormec', 'braco esquerdo'];
 
   /* "dói embaixo nas costas" -> { regioes: ['lombar'], alerta: [] } */
   function entender(texto, cat) {
-    const t = ' ' + limpa(texto) + ' ';
+    const t = (' ' + limpa(texto) + ' ').replace(/ pe d[ao] (barriga|ouvido|estomago) /g, ' $1 ').replace(/ nervo do dente /g, ' dente ');
     const tem = w => t.includes(' ' + limpa(w) + ' ');
-    const fora = ['barriga', 'estomago', 'dente', 'cabeca', 'garganta', 'ouvido', 'olho'].some(tem);
     const alerta = PALAVRAS_ALERTA.filter(w => w === 'cai' || w === 'avc' || w === 'bati' ? tem(w) : t.includes(' ' + w));
     let achou = cat.regioes.filter(r => r.busca.some(tem)).map(r => r.id);
     if (tem('entre os ombros')) achou = achou.filter(r => r !== 'ombro');
@@ -192,7 +191,7 @@
     }
     if (!achou.length && (tem('perna') || tem('pernas') || tem('coxa'))) achou = ['quadril', 'joelho', 'tornozelo'];
     if (!achou.length && (tem('braco') || tem('cotovelo'))) achou = ['ombro', 'punho'];
-    return { regioes: fora ? [] : achou, alerta };
+    return { regioes: achou, alerta };
   }
 
   const motor = { juntas, quadro, cena, seta, svgParado, svgAnimado, entender, L, dist };
