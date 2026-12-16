@@ -73,15 +73,37 @@
   const bola = (p, r, cor, extra) => `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${r}" fill="${cor}" ${extra || ''}/>`;
 
   const PONTO_DOR = { pescoco: 'pescoco', ombro: 'ombro1', costas: 'meio', lombar: 'lombar', quadril: 'anca1', joelho: 'joelho1', tornozelo: 'pe1', punho: 'mao1' };
-  const COR = { corpo: '#f4f4f5', atras: '#8b8b96', cena: '#4a4a55', dor: '#ef4444', seta: '#facc15' };
+  const COR = { corpo: '#f4f4f5', atras: '#8b8b96', cena: '#4a4a55', dor: '#ef4444', seta: '#facc15', destaque: '#2dd4bf', pele: '#f1c9a5', ajuda: '#2dd4bf' };
+  const texto = (x, y, t, cor, tam) => `<text x="${x}" y="${y}" fill="${cor || '#d4d4d8'}" font-family="system-ui,sans-serif" font-size="${tam || 15}" text-anchor="middle">${t}</text>`;
+
+  /* Mão: antebraço, palma e dedos separados, apontando de b (punho) para c. */
+  function mao(a, b, c, cor) {
+    const ang = Math.atan2(c[1] - b[1], c[0] - b[0]), comp = dist(b, c);
+    const pt = (d, lado) => [b[0] + d * Math.cos(ang) - lado * Math.sin(ang), b[1] + d * Math.sin(ang) + lado * Math.cos(ang)];
+    let s = traco([a, b], cor, 30);
+    s += traco([pt(4, 0), pt(comp * 0.45, 0)], cor, 36);
+    for (const [lado, fim] of [[-13, 0.93], [-4, 1.02], [5, 1], [14, 0.86]]) s += traco([pt(comp * 0.45, lado), pt(comp * fim, lado)], cor, 7);
+    s += traco([pt(12, 15), pt(comp * 0.5, 28)], cor, 9);
+    return s;
+  }
+  /* Mão que ajuda: braço que chega e dedos envolvendo o ponto b. */
+  function ajuda(a, b) {
+    return traco([a, b], COR.ajuda, 18) + bola(b, 15, COR.ajuda) + [-9, 0, 9].map(d => traco([[b[0], b[1] + d], [b[0] - 22, b[1] + d]], COR.ajuda, 6)).join('');
+  }
+  /* Pé visto de lado: calcanhar, sola e dedos. */
+  function pe(tornozelo, ponta) {
+    const ang = Math.atan2(ponta[1] - tornozelo[1], ponta[0] - tornozelo[0]), comp = dist(tornozelo, ponta);
+    const pt = (d, lado) => [tornozelo[0] + d * Math.cos(ang) - lado * Math.sin(ang), tornozelo[1] + d * Math.sin(ang) + lado * Math.cos(ang)];
+    const forma = [pt(-16, -10), pt(8, -18), pt(comp * 0.75, -4), pt(comp, 4), pt(comp * 0.92, 18), pt(comp * 0.4, 18), pt(-16, 18)];
+    return `<path d="M ${forma.map(P).join(' L ')} Z" fill="${COR.pele}" stroke="${COR.pele}" stroke-width="10" stroke-linejoin="round"/>` +
+      [0.86, 0.96].map(k => traco([pt(comp * k, 6), pt(comp * k + 9, 6)], '#d9a878', 3)).join('');
+  }
 
   function desenhoCorpo(mov, j) {
     let s = '';
     if (mov.vista === 'livre') {
-      for (const seg of mov.segmentos) {
-        const outra = seg[0].startsWith('outra');
-        s += traco(seg.map(n => j[n]), outra ? COR.atras : COR.corpo, outra ? 14 : 22);
-      }
+      if (mov.forma === 'mao') s += mao(j.cotovelo, j.punho, j.dedos, COR.pele) + ajuda(j.outra0, j.outra);
+      else s += traco([j.topo, j.joelho], COR.atras, 40) + traco([j.joelho, j.tornozelo], COR.pele, 30) + pe(j.tornozelo, j.ponta);
       return s;
     }
     const lado = mov.vista === 'lado';
@@ -90,12 +112,18 @@
     s += `<path d="M ${P(j.quadril)} Q ${P([2 * j.meio[0] - (j.quadril[0] + j.pescoco[0]) / 2, 2 * j.meio[1] - (j.quadril[1] + j.pescoco[1]) / 2])} ${P(j.pescoco)}" fill="none" stroke="${COR.corpo}" stroke-width="18" stroke-linecap="round"/>`;
     if (!lado) s += traco([j.ombro2, j.pescoco, j.ombro1], COR.corpo, 14) + traco([j.anca2, j.quadril, j.anca1], COR.corpo, 14);
     s += traco([j.pescoco, j.cabeca], COR.corpo, 9) + bola(j.cabeca, 18, COR.corpo);
-    s += traco([j.anca1, j.joelho1, j.pe1], COR.corpo, 14) + traco([j.ombro1, j.cotovelo1, j.mao1], COR.corpo, 11);
-    if (j.esc1) s += [j.esc1, j.esc2].map(e => bola(e, 9, COR.seta)).join('');
+    s += traco([j.anca1, j.joelho1, j.pe1], mov.destaca ? COR.destaque : COR.corpo, 14) + traco([j.ombro1, j.cotovelo1, j.mao1], COR.corpo, 11);
+    if (j.esc1) {
+      s += `<path d="M ${P([j.cabeca[0] - 18, j.cabeca[1] + 4])} A 18 18 0 1 1 ${P([j.cabeca[0] + 18, j.cabeca[1] + 4])} Z" fill="#6b4f3a"/>`;
+      [[j.esc1, 1], [j.esc2, -1]].forEach(([e, d]) => {
+        s += bola(e, 9, COR.seta) + traco([[e[0] + 52 * d, e[1]], [e[0] + 16 * d, e[1]]], COR.seta, 6) + traco([[e[0] + 27 * d, e[1] - 9], [e[0] + 16 * d, e[1]], [e[0] + 27 * d, e[1] + 9]], COR.seta, 6);
+      });
+    }
     return s;
   }
 
   function pontoDor(mov, j) {
+    if (mov.dor === 'panturrilha') return [(j.joelho2[0] + j.pe2[0]) / 2, (j.joelho2[1] + j.pe2[1]) / 2];
     if (mov.dor) return j[mov.dor];
     const nome = PONTO_DOR[mov.regiao];
     if (nome === 'lombar') return [j.quadril[0] * 0.7 + j.meio[0] * 0.3, j.quadril[1] * 0.7 + j.meio[1] * 0.3];
@@ -104,6 +132,7 @@
 
   /* Caminho pontilhado amarelo por onde a parte principal passa, com seta. */
   function seta(mov) {
+    if (mov.semSeta) return '';
     const circular = mov.poses.length >= 6;
     const fim = circular ? 0.85 : mov.poses.length === 4 ? 0.25 : 0.5;
     const pts = [];
@@ -125,15 +154,17 @@
   function quadro(mov, u) {
     const j = juntas(mov, u);
     const d = pontoDor(mov, j);
-    return desenhoCorpo(mov, j) + bola(d, 17, COR.dor, 'opacity="0.45"') + bola(d, 7, COR.dor);
+    const rotulos = (mov.rotulos || []).map(r => texto(r[0], r[1], r[2], r[3])).join('');
+    return desenhoCorpo(mov, j) + bola(d, 17, COR.dor, 'opacity="0.45"') + bola(d, 7, COR.dor) + rotulos;
   }
 
   const abre = (rotulo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="${rotulo}"><rect width="400" height="300" rx="14" fill="#14141a"/>`;
   const svgParado = (mov, u) => abre(mov.nome) + cena(mov) + quadro(mov, u) + seta(mov) + '</svg>';
 
   /* SVG animado autônomo (abre em qualquer navegador, sem JavaScript). */
-  function svgAnimado(mov, quadros = 48, segundos = 6) {
+  function svgAnimado(mov, quadros = 48, segundos = 6, legenda = false) {
     let s = abre(mov.nome) + cena(mov);
+    if (legenda) s += texto(200, 20, mov.nome, '#facc15', 17) + texto(200, 290, mov.dose, '#f4f4f5', 13);
     for (let i = 0; i < quadros; i++) {
       const a = i / quadros, b = (i + 1) / quadros;
       const tempos = i === 0 ? `values="inline;none" keyTimes="0;${b}"` : `values="none;inline;none" keyTimes="0;${a};${b}"`;
@@ -143,16 +174,17 @@
   }
 
   const limpa = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const PALAVRAS_ALERTA = ['peito', 'falta de ar', 'infarto', 'desmai', 'cai', 'caiu', 'queda', 'bati', 'batida', 'acidente', 'atropel', 'fratura', 'quebr', 'febre', 'dormen', 'formig', 'sem forca', 'fraqueza', 'urina', 'xixi', 'evacu', 'inchad', 'estalo', 'estalou', 'sangr', 'avc'];
+  const PALAVRAS_ALERTA = ['peito', 'falta de ar', 'infarto', 'desmai', 'cai', 'caiu', 'queda', 'bati', 'batida', 'acidente', 'atropel', 'fratura', 'quebr', 'febre', 'dormen', 'formig', 'sem forca', 'fraqueza', 'urina', 'xixi', 'evacu', 'inchad', 'estalo', 'estalou', 'sangr', 'avc', 'coracao', 'aperto', 'tombo', 'escorreg', 'adormec', 'braco esquerdo'];
 
   /* "dói embaixo nas costas" -> { regioes: ['lombar'], alerta: [] } */
   function entender(texto, cat) {
     const t = ' ' + limpa(texto) + ' ';
     const tem = w => t.includes(' ' + limpa(w) + ' ');
+    const fora = ['barriga', 'estomago', 'dente', 'cabeca', 'garganta', 'ouvido', 'olho'].some(tem);
     const alerta = PALAVRAS_ALERTA.filter(w => w === 'cai' || w === 'avc' || w === 'bati' ? tem(w) : t.includes(' ' + w));
     let achou = cat.regioes.filter(r => r.busca.some(tem)).map(r => r.id);
     if (tem('entre os ombros')) achou = achou.filter(r => r !== 'ombro');
-    const costas = tem('costas') || tem('coluna');
+    const costas = tem('costas') || tem('costa') || tem('coluna') || tem('espinhaco');
     if (costas && !achou.includes('lombar') && !achou.includes('costas')) {
       if (/ (embaixo|baixo|final) /.test(t)) achou.push('lombar');
       else if (/ (cima|alto|alta) /.test(t)) achou.push('costas');
@@ -160,7 +192,7 @@
     }
     if (!achou.length && (tem('perna') || tem('pernas') || tem('coxa'))) achou = ['quadril', 'joelho', 'tornozelo'];
     if (!achou.length && (tem('braco') || tem('cotovelo'))) achou = ['ombro', 'punho'];
-    return { regioes: achou, alerta };
+    return { regioes: fora ? [] : achou, alerta };
   }
 
   const motor = { juntas, quadro, cena, seta, svgParado, svgAnimado, entender, L, dist };

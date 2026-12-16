@@ -146,7 +146,7 @@ function mostrar() {
     };
     s.querySelector('.baixar').onclick = () => {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([M.svgAnimado(m)], { type: 'image/svg+xml' }));
+      a.href = URL.createObjectURL(new Blob([M.svgAnimado(m, 48, 6, true)], { type: 'image/svg+xml' }));
       a.download = m.id + '.svg'; a.click(); URL.revokeObjectURL(a.href);
     };
   });

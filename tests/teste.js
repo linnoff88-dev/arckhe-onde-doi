@@ -40,6 +40,14 @@ test('entende o que a pessoa escreve', () => {
   assert.deepEqual(M.entender('dor de dente', C).regioes, []);
 });
 
+test('frases que já enganaram o app', () => {
+  assert.ok(M.entender('dor no braço esquerdo e aperto no coração', C).alerta.length);
+  assert.ok(M.entender('levei um tombo', C).alerta.length);
+  assert.deepEqual(M.entender('dor no pé da barriga', C).regioes, []);
+  assert.deepEqual(M.entender('dor no cangote', C).regioes, ['pescoco']);
+  assert.ok(M.entender('dor nas costa', C).regioes.includes('lombar'));
+});
+
 test('sinal de alerta não mostra exercício', () => {
   for (const t of ['dor no peito', 'caí e dói o joelho', 'lombar com formigamento', 'joelho inchado', 'febre e dor nas costas'])
     assert.ok(M.entender(t, C).alerta.length, t);
